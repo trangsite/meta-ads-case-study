@@ -1,13 +1,14 @@
 # Case Study: Proactive Account Retention & Churn Recovery (Meta Ads)
 
-An interactive data-driven portfolio case study illustrating how proactive monitoring, root-cause diagnosis, and structured client education turned an at-risk high-value retail account into a successful retention and upsell outcome.
+An interactive data-driven portfolio case study illustrating how proactive portfolio monitoring, root-cause diagnosis, and structured client education turned an at-risk high-value retail account into a successful retention and upsell outcome.
 
-🔗 **Live Case Study:** [https://github.com/trangsite/meta-ads-case-study ](https://trangsite.github.io/meta-ads-case-study/)
+🔗 **Live Case Study:** https://github.com/trangsite/meta-ads-case-study 
+
 ---
 
 ## Overview
 
-* **Role:** Customer Success Specialist (CSS)
+* **Role:** Account Manager / Customer Success Specialist (Portfolio Management)
 * **Platform & Segment:** Meta Ads (Facebook) — HiVA / GBG Global Accounts
 * **Industry:** Multi-platform Fashion Retail E-commerce
 * **Framework:** STAR (Situation, Task, Action, Result)
@@ -19,7 +20,7 @@ An interactive data-driven portfolio case study illustrating how proactive monit
 
 | Phase | Summary |
 | :--- | :--- |
-| **Situation** | A multi-platform fashion retailer showed early churn signals in June 2024: rising CPM, declining daily spend (−30.7% phase avg), falling ROAS, and frequent manual campaign edits driven by client anxiety. |
+| **Situation** | A multi-platform fashion retailer within the managed portfolio showed early churn signals in June 2024: rising CPM, declining daily spend (−30.7% phase avg), falling ROAS, and frequent manual campaign edits driven by client anxiety. |
 | **Task** | Proactively intervene before further budget cuts or disengagement—diagnosing the root cause, stabilizing ad delivery, and protecting the account in the renewal pipeline. |
 | **Action** | Executed a **6-step, 4-day intervention**: early signal flagging $\rightarrow$ empathetic discovery call $\rightarrow$ internal technical escalation to rule out platform bugs $\rightarrow$ client education on Meta's ~3-day ML learning cycle $\rightarrow$ clean campaign reset & budget reallocation $\rightarrow$ 5-day joint monitoring. |
 | **Result** | Account retained and stabilized. Daily spend recovered **+76.7%** from its lowest point ($98.8 $\rightarrow$ $174.6/day), ROAS rebounded from **1.37× to 3.66× (+167%)**, and the client upgraded to the **Marketing Pro** tier. |
@@ -41,4 +42,4 @@ An interactive data-driven portfolio case study illustrating how proactive monit
 
 ---
 
-**Author:** Nguyen Thi Thuy Trang · Customer Success & Account Management Portfolio
+**Author:** Nguyen Thi Thuy Trang · Account Management & Customer Success Portfolio
