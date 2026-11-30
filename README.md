@@ -2,7 +2,7 @@
 
 An interactive data-driven portfolio case study illustrating how proactive portfolio monitoring, root-cause diagnosis, and structured client education turned an at-risk high-value retail account into a successful retention and upsell outcome.
 
-🔗 **Live Case Study:** https://github.com/trangsite/meta-ads-case-study 
+🔗 **Live Case Study:** https://trangsite.github.io/meta-ads-case-study/ 
 
 ---
 
