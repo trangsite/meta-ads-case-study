@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Case Study — At-Risk Account Retention | Meta Ads CSS</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --ink-mid: #4a4a4a;
+    --ink-light: #888;
+    --rule: #e2e0da;
+    --bg: #fafaf8;
+    --surface: #ffffff;
+    --accent: #1a5fb4;
+    --accent-warm: #c0392b;
+    --accent-green: #1d7a4e;
+    --amber: #b45309;
+    --phase-baseline: rgba(26,95,180,0.08);
+    --phase-risk: rgba(192,57,43,0.09);
+    --phase-recovery: rgba(29,122,78,0.09);
+    --phase-baseline-line: #1a5fb4;
+    --phase-risk-line: #c0392b;
+    --phase-recovery-line: #1d7a4e;
+    --font-display: 'Georgia', 'Times New Roman', serif;
+    --font-body: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    --font-data: 'Courier New', 'Menlo', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: var(--ink);
+    color: #fff;
+    padding: 52px 48px 44px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: 0; right: 0;
+    width: 320px; height: 100%;
+    background: linear-gradient(135deg, transparent 40%, rgba(26,95,180,0.25));
+    pointer-events: none;
+  }
+  .header-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 18px;
+    font-family: var(--font-body);
+  }
+  .header-title {
+    font-family: var(--font-display);
+    font-size: clamp(26px, 4vw, 40px);
+    font-weight: normal;
+    line-height: 1.2;
+    max-width: 680px;
+    margin-bottom: 20px;
+  }
+  .header-title em {
+    font-style: italic;
+    color: #7eb3f5;
+  }
+  .header-meta {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .header-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .header-meta-label {
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+  }
+  .header-meta-value {
+    font-size: 13px;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+
+  section {
+    padding: 56px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  section:last-of-type { border-bottom: none; }
+
+  .section-eyebrow {
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 8px;
+    font-family: var(--font-body);
+  }
+  .section-heading {
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: normal;
+    margin-bottom: 20px;
+    line-height: 1.3;
+  }
+  .section-sub {
+    font-size: 14px;
+    color: var(--ink-mid);
+    line-height: 1.7;
+    max-width: 680px;
+    margin-bottom: 32px;
+  }
+
+  /* ── STAR CARDS ── */
+  .star-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 0;
+  }
+  @media (max-width: 600px) { .star-grid { grid-template-columns: 1fr; } }
+
+  .star-card {
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 22px 24px;
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .star-card::before {
+    content: attr(data-letter);
+    position: absolute;
+    top: -6px; right: 14px;
+    font-family: var(--font-display);
+    font-size: 72px;
+    color: rgba(0,0,0,0.04);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .star-card.situation::before { color: rgba(180,83,9,0.07); }
+  .star-card.task::before      { color: rgba(26,95,180,0.07); }
+  .star-card.action::before    { color: rgba(75,85,99,0.06); }
+  .star-card.result::before    { color: rgba(29,122,78,0.07); }
+
+  .star-card-label {
+    font-size: 9px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 10px;
+  }
+  .situation .star-card-label { color: var(--amber); }
+  .task      .star-card-label { color: var(--accent); }
+  .action    .star-card-label { color: var(--ink-mid); }
+  .result    .star-card-label { color: var(--accent-green); }
+
+  .star-card-title {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 8px;
+    line-height: 1.35;
+  }
+  .star-card-body {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.65;
+  }
+  .star-card-body ul {
+    padding-left: 16px;
+    margin-top: 6px;
+  }
+  .star-card-body li { margin-bottom: 4px; }
+
+  /* ── PROCESS FLOW ── */
+  .process-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  .phase-block {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 0;
+    position: relative;
+  }
+  .phase-label-col {
+    padding: 20px 16px 20px 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .phase-label {
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    text-align: right;
+    line-height: 1.4;
+    margin-top: 4px;
+    font-weight: 600;
+  }
+  .phase-content-col {
+    border-left: 2px solid var(--rule);
+    padding: 20px 0 20px 24px;
+    position: relative;
+  }
+  .phase-content-col::before {
+    content: '';
+    position: absolute;
+    left: -6px;
+    top: 26px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--rule);
+    background: var(--bg);
+  }
+  .phase-block.situation .phase-content-col::before { border-color: var(--amber); background: #fef3c7; }
+  .phase-block.task      .phase-content-col::before { border-color: var(--accent); background: #dbeafe; }
+  .phase-block.action    .phase-content-col::before { border-color: #6b7280; background: #f3f4f6; }
+  .phase-block.result    .phase-content-col::before { border-color: var(--accent-green); background: #d1fae5; }
+
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 16px 20px;
+  }
+  .phase-card-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .phase-card-sub {
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+  }
+
+  /* action steps grid */
+  .action-steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) { .action-steps { grid-template-columns: 1fr; } }
+
+  .action-step {
+    background: var(--bg);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 12px 14px;
+    position: relative;
+  }
+  .step-num {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--ink-light);
+    margin-bottom: 4px;
+    font-family: var(--font-data);
+  }
+  .step-title {
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 3px;
+    line-height: 1.3;
+  }
+  .step-sub {
+    font-size: 11px;
+    color: var(--ink-mid);
+    line-height: 1.5;
+  }
+
+  /* result pills */
+  .result-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .pill {
+    font-size: 12px;
+    font-family: var(--font-data);
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+  }
+  .pill.green { color: #166534; background: #dcfce7; border-color: #86efac; }
+  .pill.blue  { color: #1e40af; background: #dbeafe; border-color: #93c5fd; }
+
+  /* ── KPI SUMMARY ROW ── */
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 14px 16px;
+  }
+  .kpi-label {
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-light);
+    margin-bottom: 6px;
+  }
+  .kpi-value {
+    font-size: 22px;
+    font-family: var(--font-data);
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .kpi-value.positive { color: var(--accent-green); }
+  .kpi-value.negative { color: var(--accent-warm); }
+  .kpi-value.neutral  { color: var(--ink); }
+  .kpi-note {
+    font-size: 10px;
+    color: var(--ink-light);
+    line-height: 1.4;
+  }
+
+  /* ── CHART WRAPPER ── */
+  .chart-wrap {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 24px 24px 16px;
+    margin-bottom: 20px;
+  }
+  .chart-header {
+    margin-bottom: 16px;
+  }
+  .chart-title {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .chart-desc {
+    font-size: 12px;
+    color: var(--ink-mid);
+    line-height: 1.55;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    font-size: 11px;
+    color: var(--ink-mid);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .legend-swatch {
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+  .chart-canvas-wrap {
+    position: relative;
+    width: 100%;
+  }
+  .chart-source {
+    font-size: 10px;
+    color: var(--ink-light);
+    margin-top: 10px;
+    padding-top: 8px;
+    border-top: 1px solid var(--rule);
+  }
+
+  /* ── PHASE ANNOTATION CHIPS ── */
+  .phase-chips {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .chip {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 3px 9px;
+    border-radius: 3px;
+    text-transform: uppercase;
+  }
+  .chip.baseline { background: var(--phase-baseline); color: var(--phase-baseline-line); border: 1px solid rgba(26,95,180,0.2); }
+  .chip.atrisk   { background: var(--phase-risk);     color: var(--phase-risk-line);     border: 1px solid rgba(192,57,43,0.2); }
+  .chip.recovery { background: var(--phase-recovery); color: var(--phase-recovery-line); border: 1px solid rgba(29,122,78,0.2); }
+
+  /* ── CALLOUT BOX ── */
+  .callout {
+    background: #fffbeb;
+    border-left: 3px solid var(--amber);
+    border-radius: 0 4px 4px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--ink-mid);
+    line-height: 1.6;
+  }
+  .callout strong { color: var(--ink); }
+
+  /* ── FOOTER ── */
+  footer {
+    background: var(--ink);
+    color: rgba(255,255,255,0.45);
+    text-align: center;
+    padding: 28px 32px;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="container">
+    <p class="header-eyebrow">Portfolio · Case Study 02 · Meta Ads · CSS / HiVA Accounts</p>
+    <h1 class="header-title">The conversation that saved a <em>high-value fashion account</em> from churning</h1>
+    <div class="header-meta">
+      <div class="header-meta-item">
+        <span class="header-meta-label">Role</span>
+        <span class="header-meta-value">Customer Success Specialist</span>
+      </div>
+      <div class="header-meta-item">
+        <span class="header-meta-label">Platform</span>
+        <span class="header-meta-value">Meta Ads (Facebook)</span>
+      </div>
+      <div class="header-meta-item">
+        <span class="header-meta-label">Segment</span>
+        <span class="header-meta-value">HiVA / GBG Global Accounts</span>
+      </div>
+      <div class="header-meta-item">
+        <span class="header-meta-label">Industry</span>
+        <span class="header-meta-value">Fashion — Multi-platform Retail E-comm</span>
+      </div>
+      <div class="header-meta-item">
+        <span class="header-meta-label">Data</span>
+        <span class="header-meta-value">Illustrative dummy data · Jun 2024</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SECTION 1: STAR OVERVIEW -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow">Framework</p>
+    <h2 class="section-heading">STAR overview</h2>
+    <p class="section-sub">A structured breakdown of how this retention case was identified, actioned, and resolved — mapped to the core competencies of Renewals and Account Management roles.</p>
+
+    <div class="star-grid">
+      <div class="star-card situation" data-letter="S">
+        <p class="star-card-label">Situation</p>
+        <p class="star-card-title">Fashion retailer showing early churn signals</p>
+        <div class="star-card-body">
+          <p>Multi-platform e-commerce client (Facebook + Shopee, Lazada, TikTok). In early June 2024, Ads Manager monitoring revealed:</p>
+          <ul>
+            <li>CPM rising while budget remained flat</li>
+            <li>Ad sets rarely revisited between check-ins</li>
+            <li>Frequent campaign edits suggesting client anxiety</li>
+            <li>Spend and ROAS in steady decline</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="star-card task" data-letter="T">
+        <p class="star-card-label">Task</p>
+        <p class="star-card-title">Identify root cause and retain account before churn</p>
+        <div class="star-card-body">
+          <p>As CSS on this HiVA account, the goal was to proactively investigate before the client disengaged further — then execute a structured intervention to stabilise delivery, rebuild confidence, and protect the renewal pipeline.</p>
+        </div>
+      </div>
+
+      <div class="star-card action" data-letter="A">
+        <p class="star-card-label">Action</p>
+        <p class="star-card-title">6-step intervention across 4 days</p>
+        <div class="star-card-body">
+          <p>Escalation → root cause diagnosis → client education → campaign reset → joint monitoring → upsell. See process flow below for detail.</p>
+        </div>
+      </div>
+
+      <div class="star-card result" data-letter="R">
+        <p class="star-card-label">Result</p>
+        <p class="star-card-title">Account retained, spend recovered, upsell secured</p>
+        <div class="star-card-body">
+          <ul>
+            <li>Spend recovered from $98.8 → $174.6/day <strong>(+76.7%)</strong></li>
+            <li>ROAS recovered from <strong>1.37× → 3.66×</strong></li>
+            <li>Purchases/day: avg +75.0% (at-risk → recovery)</li>
+            <li>Purchase value: avg +86.8% (at-risk → recovery)</li>
+            <li>Marketing Pro tier successfully upsold post-stabilisation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 2: PROCESS FLOW -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow">Process</p>
+    <h2 class="section-heading">Intervention process flow</h2>
+    <p class="section-sub">How a CSS proactively detects, investigates, and resolves an at-risk account — from the first signal in Ads Manager to the upsell conversation.</p>
+
+    <div class="process-flow">
+
+      <!-- SITUATION -->
+      <div class="phase-block situation">
+        <div class="phase-label-col"><span class="phase-label">Situation</span></div>
+        <div class="phase-content-col">
+          <div class="phase-card">
+            <p class="phase-card-title">Signal detected via Ads Manager + CRM monitoring</p>
+            <p class="phase-card-sub">CPM increasing while budget stays flat · Ad sets rarely visited · Client making frequent campaign edits · Spend trending down across both awareness and conversion campaigns</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TASK -->
+      <div class="phase-block task">
+        <div class="phase-label-col"><span class="phase-label">Task</span></div>
+        <div class="phase-content-col">
+          <div class="phase-card">
+            <p class="phase-card-title">Intervene before client reduces budget further or disengages</p>
+            <p class="phase-card-sub">Proactive outreach — before client complains. Goal: identify root cause, build trust, execute fix, and retain account in the renewal pipeline</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTION -->
+      <div class="phase-block action">
+        <div class="phase-label-col"><span class="phase-label">Action</span></div>
+        <div class="phase-content-col">
+          <div class="phase-card">
+            <p class="phase-card-title">6-step intervention</p>
+            <div class="action-steps">
+              <div class="action-step">
+                <p class="step-num">01 · Jun 8–10</p>
+                <p class="step-title">Signal flagged</p>
+                <p class="step-sub">Pull Ads Manager data, cross-check CRM history, confirm account risk tier</p>
+              </div>
+              <div class="action-step">
+                <p class="step-num">02 · Jun 11</p>
+                <p class="step-title">Outreach call</p>
+                <p class="step-sub">Client defensive initially — platform blamed. CSS listens, validates concern, avoids premature diagnosis</p>
+              </div>
+              <div class="action-step">
+                <p class="step-num">03 · Jun 11</p>
+                <p class="step-title">Internal escalation</p>
+                <p class="step-sub">Escalate to internal team to rule out account bug before advising. Confirms no technical issue</p>
+              </div>
+              <div class="action-step">
+                <p class="step-num">04 · Jun 12</p>
+                <p class="step-title">Educate client</p>
+                <p class="step-sub">Explain ML learning cycle — each edit resets delivery (~3-day delay). Client becomes receptive</p>
+              </div>
+              <div class="action-step">
+                <p class="step-num">05 · Jun 12</p>
+                <p class="step-title">Campaign reset</p>
+                <p class="step-sub">New campaigns, clean ad sets, eliminate auction overlap, reallocate budget by ROAS + age segment</p>
+              </div>
+              <div class="action-step">
+                <p class="step-num">06 · Jun 13–17</p>
+                <p class="step-title">Joint monitoring</p>
+                <p class="step-sub">2–5 days co-monitoring with client. Anxiety decreases, edits stop, ROAS recovers. Upsell presented</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div class="phase-block result">
+        <div class="phase-label-col"><span class="phase-label">Result</span></div>
+        <div class="phase-content-col">
+          <div class="phase-card">
+            <p class="phase-card-title">Account retained · Spend recovered · Marketing Pro upsold</p>
+            <p class="phase-card-sub">High-value fashion account preserved in renewal pipeline. ROAS recovered from lowest point 1.37× to 3.66×. Spend recovered from $98.8 → $174.6/day (+76.7%)</p>
+            <div class="result-pills">
+              <span class="pill green">ROAS 1.37× → 3.66×</span>
+              <span class="pill green">Spend +76.7% (lowest → recovery)</span>
+              <span class="pill green">Purchases avg +75.0%</span>
+              <span class="pill green">Purchase value avg +86.8%</span>
+              <span class="pill blue">Marketing Pro upsold</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- SECTION 3: KPI SUMMARY + CHARTS -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow">Data</p>
+    <h2 class="section-heading">Performance data across three phases</h2>
+    <p class="section-sub">All figures are illustrative dummy data generated for portfolio purposes. Phase definitions: Baseline = Jun 1–7 (pre-signal); At-risk = Jun 8–14 (decline + intervention); Recovery = Jun 15–18 (post-reset).</p>
+
+    <div class="callout">
+      <strong>Note on metrics:</strong> "Drop" and "recovery" figures use two consistent methods throughout this report. <strong>Phase avg-to-avg</strong> (e.g. Baseline avg → At-risk avg) shows structural trend. <strong>Lowest-to-last</strong> (e.g. lowest at-risk day → last recovery day) shows peak recovery magnitude. Both are labelled explicitly below.
+    </div>
+
+    <!-- KPI SUMMARY ROW -->
+    <div class="kpi-row">
+      <div class="kpi-card">
+        <p class="kpi-label">Spend drop<br>(avg → avg)</p>
+        <p class="kpi-value negative">−30.7%</p>
+        <p class="kpi-note">$182.51 → $126.57/day avg</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Spend recovery<br>(lowest → last day)</p>
+        <p class="kpi-value positive">+76.7%</p>
+        <p class="kpi-note">$98.8 → $174.6/day</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">ROAS recovery<br>(lowest → highest)</p>
+        <p class="kpi-value positive">+167%</p>
+        <p class="kpi-note">1.37× → 3.66×</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Purchases/day<br>(avg → avg)</p>
+        <p class="kpi-value positive">+75.0%</p>
+        <p class="kpi-note">5.29 → 9.25 avg/day</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">Purchase value<br>(avg → avg)</p>
+        <p class="kpi-value positive">+86.8%</p>
+        <p class="kpi-note">$288.57 → $539.00 avg/day</p>
+      </div>
+      <div class="kpi-card">
+        <p class="kpi-label">CPM improvement<br>(avg → avg)</p>
+        <p class="kpi-value positive">−13.2%</p>
+        <p class="kpi-note">$15.50 → $13.46 avg</p>
+      </div>
+    </div>
+
+    <!-- CHART 1: DAILY SPEND -->
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <p class="chart-title">Chart 1 — Daily ad spend across three phases</p>
+        <p class="chart-desc">Spend declined from a $182.51 baseline average to a low of $98.8 on Jun 14 (−45.9% from baseline avg), then recovered to $174.6 by Jun 18. The at-risk phase average was $126.57; recovery phase average was $157.10.</p>
+      </div>
+      <div class="phase-chips">
+        <span class="chip baseline">Baseline · Jun 1–7</span>
+        <span class="chip atrisk">At-risk · Jun 8–14</span>
+        <span class="chip recovery">Recovery · Jun 15–18</span>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#1a5fb4;"></span>Daily spend ($)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:rgba(192,57,43,0.2); border:1px solid rgba(192,57,43,0.4);"></span>At-risk window</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:rgba(29,122,78,0.2); border:1px solid rgba(29,122,78,0.4);"></span>Recovery window</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:240px;">
+        <canvas id="chart1" role="img" aria-label="Line chart: daily spend drops from ~$185 baseline to $98.8 on Jun 14, recovers to $174.6 by Jun 18">Baseline avg $182.51/day; lowest point $98.8 on Jun 14; recovery to $174.6 by Jun 18.</canvas>
+      </div>
+      <p class="chart-source">Source: Meta Ads Manager export · Illustrative dummy data · Jun 2024</p>
+    </div>
+
+    <!-- CHART 2: CAMPAIGN EDITS vs ROAS -->
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <p class="chart-title">Chart 2 — Campaign edits vs ROAS: the root cause</p>
+        <p class="chart-desc">Each campaign edit triggers a fresh ML learning cycle (~3 days). Edits averaged 0.29/day in baseline, spiked to 1.57/day average in the at-risk phase (peak: 4 edits on Jun 10). ROAS fell from a 4.09× peak (3.32× baseline avg) to 1.37× in response. Post-reset, edits averaged 0.25/day and ROAS recovered to 3.66×.</p>
+      </div>
+      <div class="phase-chips">
+        <span class="chip baseline">Baseline avg: 0.29 edits/day</span>
+        <span class="chip atrisk">At-risk avg: 1.57 edits/day (+441%)</span>
+        <span class="chip recovery">Recovery avg: 0.25 edits/day (−84%)</span>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:rgba(192,57,43,0.7);"></span>Campaign edits/day (bars, left axis)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#1a5fb4;"></span>ROAS (line, right axis)</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px;">
+        <canvas id="chart2" role="img" aria-label="Combo chart: bars show edits peaking at 4 on Jun 10; line shows ROAS declining to 1.37x then recovering to 3.66x">Edits peaked at 4 on Jun 10; ROAS lowest 1.37x on Jun 14, recovered to 3.66x by Jun 18.</canvas>
+      </div>
+      <p class="chart-source">Source: Meta Ads Manager export · Illustrative dummy data · Jun 2024</p>
+    </div>
+
+    <!-- CHART 3: PHASE KPI COMPARISON -->
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <p class="chart-title">Chart 3 — Phase KPI comparison (all metrics, phase averages)</p>
+        <p class="chart-desc">Bars show each metric as a percentage of its peak value across all three phases. Hover for actual values. The recovery phase restores or exceeds baseline across all positive KPIs. CPM — where lower is better — drops below both baseline and at-risk averages in recovery (shorter bar = better cost efficiency).</p>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#1a5fb4;"></span>Baseline avg (Wk 1)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#c0392b;"></span>At-risk avg (Wk 2)</span>
+        <span class="legend-item"><span class="legend-swatch" style="background:#1d7a4e;"></span>Recovery avg (Wk 3)</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:300px;">
+        <canvas id="chart3" role="img" aria-label="Grouped bar chart comparing 5 KPIs across 3 phases. Recovery matches or exceeds baseline for spend, ROAS, purchases, purchase value. CPM is lowest in recovery.">All KPIs recover in the third phase; CPM improves below baseline.</canvas>
+      </div>
+      <p class="chart-source">Bars normalised to peak value per metric · Hover for actual figures · Illustrative dummy data · Jun 2024</p>
+    </div>
+
+    <!-- CHART 4: ROAS TIMELINE + INTERVENTION MARKERS -->
+    <div class="chart-wrap">
+      <div class="chart-header">
+        <p class="chart-title">Chart 4 — ROAS timeline with intervention markers</p>
+        <p class="chart-desc">The turning point. ROAS hit its lowest point (1.37×) on Jun 14 — the day after the campaign reset on Jun 12. By Jun 18, ROAS had reached 3.66×, a +167% recovery from the lowest point. The intervention was completed in 4 working days.</p>
+      </div>
+      <div class="chart-legend">
+        <span class="legend-item"><span class="legend-swatch" style="background:#1a5fb4;"></span>ROAS (daily)</span>
+        <span class="legend-item"><span class="legend-swatch" style="width:2px; height:10px; background:#c0392b; border-radius:0;"></span>Key intervention markers</span>
+      </div>
+      <div class="chart-canvas-wrap" style="height:260px;">
+        <canvas id="chart4" role="img" aria-label="Line chart of ROAS Jun 1-18 with vertical markers on Jun 11 (escalation), Jun 12 (reset), Jun 13-16 (monitoring), Jun 17 (upsell)">ROAS: 4.09x peak on Jun 5, falls to 1.37x on Jun 14, recovers to 3.66x by Jun 18.</canvas>
+      </div>
+      <p class="chart-source">Source: Meta Ads Manager export · Illustrative dummy data · Jun 2024</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- SECTION 4: KEY LEARNINGS -->
+<section>
+  <div class="container">
+    <p class="section-eyebrow">Insight</p>
+    <h2 class="section-heading">Key takeaways for Renewals & AM roles</h2>
+    <p class="section-sub">What this case demonstrates about at-risk account management — transferable to SaaS renewals, enterprise CS, and account expansion contexts.</p>
+
+    <div class="star-grid" style="grid-template-columns: 1fr 1fr 1fr; gap: 14px;">
+
+      <div class="star-card" style="border-left: 3px solid var(--amber);" data-letter="">
+        <p class="star-card-label" style="color: var(--amber);">Signal detection</p>
+        <p class="star-card-title">Proactive beats reactive</p>
+        <div class="star-card-body">
+          <p>Churn signal was identified from platform data before the client raised a complaint. In Renewals, the goal is to intervene at the <em>signal</em> stage, not the <em>cancellation</em> stage.</p>
+        </div>
+      </div>
+
+      <div class="star-card" style="border-left: 3px solid var(--accent);" data-letter="">
+        <p class="star-card-label" style="color: var(--accent);">Trust-building</p>
+        <p class="star-card-title">Escalate internally before advising</p>
+        <div class="star-card-body">
+          <p>Ruling out a platform bug before advising client change was critical. It transformed the client from defensive to receptive — and made the education conversation land.</p>
+        </div>
+      </div>
+
+      <div class="star-card" style="border-left: 3px solid var(--accent-green);" data-letter="">
+        <p class="star-card-label" style="color: var(--accent-green);">Expansion revenue</p>
+        <p class="star-card-title">Retention creates upsell space</p>
+        <div class="star-card-body">
+          <p>The Marketing Pro upsell was not pitched — it emerged from the joint monitoring relationship. Stabilising the account first created the trust that made expansion natural.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<footer>
+  Nguyen Thi Thuy Trang · Customer Success Specialist · Meta Ads / Teleperformance Penang ·
+  All data illustrative dummy figures for portfolio purposes only · Jun 2024
+</footer>
+
+<script>
+// ── SHARED DATA ──
+const LABELS = ['Jun 1','Jun 2','Jun 3','Jun 4','Jun 5','Jun 6','Jun 7',
+                'Jun 8','Jun 9','Jun 10','Jun 11','Jun 12','Jun 13','Jun 14',
+                'Jun 15','Jun 16','Jun 17','Jun 18'];
+
+const SPEND = [185.6,181.2,182.4,188.2,184.8,179.4,176.0,
+               164.4,148.8,138.6,118.8,112.2,104.4,98.8,
+               138.6,152.4,162.8,174.6];
+
+const ROAS = [2.91,2.65,3.80,3.19,4.09,3.01,3.58,
+              2.55,3.23,2.38,2.31,1.78,1.72,1.37,
+              2.93,3.43,3.62,3.66];
+
+const EDITS = [0,1,0,0,1,0,0,2,3,4,2,0,0,0,1,0,0,0];
+
+// ── PHASE BACKGROUND PLUGIN ──
+const phaseBg = {
+  id: 'phaseBg',
+  beforeDraw(chart) {
+    const {ctx, chartArea, scales} = chart;
+    if (!chartArea) return;
+    const x = scales.x;
+    ctx.save();
+    // at-risk: index 7–13
+    ctx.fillStyle = 'rgba(192,57,43,0.07)';
+    ctx.fillRect(x.getPixelForValue(7), chartArea.top, x.getPixelForValue(13)-x.getPixelForValue(7), chartArea.bottom-chartArea.top);
+    // recovery: index 14–17
+    ctx.fillStyle = 'rgba(29,122,78,0.07)';
+    ctx.fillRect(x.getPixelForValue(14), chartArea.top, x.getPixelForValue(17)-x.getPixelForValue(14), chartArea.bottom-chartArea.top);
+    ctx.restore();
+  }
+};
+
+const gridColor = 'rgba(120,120,110,0.1)';
+const tickFont  = { size: 10, family: "'Courier New', monospace" };
+
+// ── CHART 1: DAILY SPEND ──
+new Chart(document.getElementById('chart1'), {
+  type: 'line',
+  plugins: [phaseBg],
+  data: {
+    labels: LABELS,
+    datasets: [{
+      label: 'Daily spend ($)',
+      data: SPEND,
+      borderColor: '#1a5fb4',
+      backgroundColor: 'rgba(26,95,180,0.07)',
+      borderWidth: 2,
+      pointRadius: SPEND.map((_,i) => i===13 ? 6 : 3),
+      pointBackgroundColor: SPEND.map((_,i) => i===13 ? '#c0392b' : i>=14 ? '#1d7a4e' : '#1a5fb4'),
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => 'Spend: $' + ctx.parsed.y.toFixed(1) } }
+    },
+    scales: {
+      x: { ticks: { autoSkip: false, maxRotation: 45, font: tickFont }, grid: { color: gridColor } },
+      y: { min: 80, ticks: { callback: v => '$'+v, font: tickFont }, grid: { color: gridColor } }
+    }
+  }
+});
+
+// ── CHART 2: EDITS vs ROAS ──
+new Chart(document.getElementById('chart2'), {
+  data: {
+    labels: LABELS,
+    datasets: [
+      {
+        type: 'bar',
+        label: 'Campaign edits',
+        data: EDITS,
+        backgroundColor: EDITS.map(v => v > 0 ? 'rgba(192,57,43,0.65)' : 'rgba(192,57,43,0.1)'),
+        yAxisID: 'yEdits',
+        order: 2
+      },
+      {
+        type: 'line',
+        label: 'ROAS',
+        data: ROAS,
+        borderColor: '#1a5fb4',
+        borderWidth: 2,
+        borderDash: [5,3],
+        pointRadius: ROAS.map((_,i) => i===13 ? 7 : 3),
+        pointBackgroundColor: ROAS.map((_,i) => i===13 ? '#c0392b' : i>=14 ? '#1d7a4e' : '#1a5fb4'),
+        fill: false,
+        tension: 0.3,
+        yAxisID: 'yROAS',
+        order: 1
+      }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => ctx.dataset.label === 'ROAS'
+            ? 'ROAS: ' + ctx.parsed.y.toFixed(2) + '×'
+            : 'Edits: ' + ctx.parsed.y
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { autoSkip: false, maxRotation: 45, font: tickFont }, grid: { color: gridColor } },
+      yROAS: {
+        position: 'left', min: 0, max: 5,
+        ticks: { callback: v => v.toFixed(1)+'×', font: tickFont },
+        grid: { color: gridColor },
+        title: { display: true, text: 'ROAS', font: { size: 10 }, color: '#1a5fb4' }
+      },
+      yEdits: {
+        position: 'right', min: 0, max: 6,
+        ticks: { stepSize: 1, font: tickFont },
+        grid: { display: false },
+        title: { display: true, text: 'Edits/day', font: { size: 10 }, color: '#c0392b' }
+      }
+    }
+  }
+});
+
+// ── CHART 3: PHASE KPI COMPARISON ──
+const metrics3 = ['Daily spend ($)', 'ROAS (×)', 'Purchases/day', 'Purchase value ($)', 'CPM ($)'];
+const bAvg = [182.51, 3.32, 9.86, 605.57, 16.81];
+const rAvg = [126.57, 2.19, 5.29, 288.57, 15.50];
+const cAvg = [157.10, 3.41, 9.25, 539.00, 13.46];
+
+// For CPM, lower is better — we invert the normalisation for display
+// All others: higher = better
+const isCPM = [false, false, false, false, true];
+
+const normVal = (v, arr, invert) => {
+  const mx = Math.max(...arr);
+  return invert ? parseFloat(((mx - v) / mx * 100 + 40).toFixed(1))  // visual trick: invert & shift
+                : parseFloat((v / mx * 100).toFixed(1));
+};
+
+const normB3 = bAvg.map((v,i) => parseFloat((v / Math.max(bAvg[i],rAvg[i],cAvg[i]) * 100).toFixed(1)));
+const normR3 = rAvg.map((v,i) => parseFloat((v / Math.max(bAvg[i],rAvg[i],cAvg[i]) * 100).toFixed(1)));
+const normC3 = cAvg.map((v,i) => parseFloat((v / Math.max(bAvg[i],rAvg[i],cAvg[i]) * 100).toFixed(1)));
+
+new Chart(document.getElementById('chart3'), {
+  type: 'bar',
+  data: {
+    labels: metrics3,
+    datasets: [
+      { label: 'Baseline avg', data: normB3, backgroundColor: 'rgba(26,95,180,0.72)' },
+      { label: 'At-risk avg',  data: normR3, backgroundColor: 'rgba(192,57,43,0.72)' },
+      { label: 'Recovery avg', data: normC3, backgroundColor: 'rgba(29,122,78,0.72)' }
+    ]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: {
+        callbacks: {
+          label: ctx => {
+            const i = ctx.dataIndex;
+            const vals = [bAvg[i], rAvg[i], cAvg[i]];
+            const v = vals[ctx.datasetIndex];
+            const label = ctx.dataset.label;
+            if (i === 0) return label + ': $' + v.toFixed(2);
+            if (i === 1) return label + ': ' + v.toFixed(2) + '×';
+            if (i === 3) return label + ': $' + v.toFixed(2);
+            if (i === 4) return label + ': $' + v.toFixed(2);
+            return label + ': ' + v.toFixed(2);
+          }
+        }
+      }
+    },
+    scales: {
+      x: { ticks: { font: { size: 10 } }, grid: { color: gridColor } },
+      y: {
+        min: 0, max: 105,
+        ticks: { callback: v => v+'%', font: tickFont },
+        grid: { color: gridColor },
+        title: { display: true, text: '% of phase peak (hover for actuals)', font: { size: 10 }, color: '#888' }
+      }
+    }
+  }
+});
+
+// ── CHART 4: ROAS TIMELINE + INTERVENTION LINES ──
+const interventionPlugin = {
+  id: 'interventions',
+  afterDraw(chart) {
+    const {ctx, chartArea, scales} = chart;
+    const x = scales.x;
+    const events = [
+      { idx: 10, label: 'Escalation', color: '#b45309' },
+      { idx: 11, label: 'Campaign reset', color: '#c0392b' },
+      { idx: 16, label: 'Upsell', color: '#1d7a4e' }
+    ];
+    ctx.save();
+    events.forEach(ev => {
+      const px = x.getPixelForValue(ev.idx);
+      ctx.beginPath();
+      ctx.moveTo(px, chartArea.top);
+      ctx.lineTo(px, chartArea.bottom);
+      ctx.strokeStyle = ev.color;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 3]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = ev.color;
+      ctx.font = '9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText(ev.label, px, chartArea.top - 6);
+    });
+    ctx.restore();
+  }
+};
+
+new Chart(document.getElementById('chart4'), {
+  type: 'line',
+  plugins: [interventionPlugin, phaseBg],
+  data: {
+    labels: LABELS,
+    datasets: [{
+      label: 'ROAS',
+      data: ROAS,
+      borderColor: '#1a5fb4',
+      backgroundColor: 'rgba(26,95,180,0.06)',
+      borderWidth: 2.5,
+      pointRadius: ROAS.map((_,i) => [10,11,12,13,16].includes(i) ? 5 : 3),
+      pointBackgroundColor: ROAS.map((_,i) =>
+        i===13 ? '#c0392b' :
+        i>=14  ? '#1d7a4e' :
+        [10,11].includes(i) ? '#b45309' : '#1a5fb4'
+      ),
+      fill: true,
+      tension: 0.3
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 20 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => 'ROAS: ' + ctx.parsed.y.toFixed(2) + '×' } }
+    },
+    scales: {
+      x: { ticks: { autoSkip: false, maxRotation: 45, font: tickFont }, grid: { color: gridColor } },
+      y: {
+        min: 0, max: 5,
+        ticks: { callback: v => v.toFixed(1)+'×', font: tickFont },
+        grid: { color: gridColor }
+      }
+    }
+  }
+});
+</script>
+</body>
+</html>
